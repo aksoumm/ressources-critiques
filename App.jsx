@@ -207,14 +207,13 @@ function PostPage() {
           <span className="post-format">{format?.name}</span>
           <div className="post-thematiques">
             {thematiques.map(t => (
-              <span 
+              <Link 
                 key={t.id} 
+                to={`/thematique/${t.id}`}
                 className="post-tag"
-                onClick={() => navigate(`/thematique/${t.id}`)}
-                style={{ cursor: 'pointer' }}
               >
                 {t.name}
-              </span>
+              </Link>
             ))}
           </div>
         </div>
