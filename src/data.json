@@ -1,0 +1,163 @@
+{
+  "config": {
+    "siteName": "Ressources Critiques",
+    "tagline": "Des ressources pour comprendre et agir",
+    "contactText": "Pour proposer une ressource ou nous contacter : contact@ressources-critiques.fr"
+  },
+  "thematiques": [
+    {
+      "id": "economie",
+      "name": "Économie - Capitalisme - Néolibéralisme",
+      "color": "#d4c5b0"
+    },
+    {
+      "id": "imperialisme",
+      "name": "Impérialisme - Colonisation - Néocolonialisme",
+      "color": "#b8a89a"
+    },
+    {
+      "id": "pouvoir",
+      "name": "Pouvoir - Média - Justice",
+      "color": "#9d8d7f"
+    },
+    {
+      "id": "inegalites",
+      "name": "Inégalités - Luttes sociales - Travail",
+      "color": "#c9b8a3"
+    },
+    {
+      "id": "racismes",
+      "name": "Racismes - Féminisme - Luttes LGBTQIA+",
+      "color": "#a89585"
+    },
+    {
+      "id": "nationalisme",
+      "name": "Choc des cultures - Nationalisme - Fascisme",
+      "color": "#8a7a6c"
+    },
+    {
+      "id": "ecologie",
+      "name": "Écologie",
+      "color": "#b5a594"
+    },
+    {
+      "id": "communisme",
+      "name": "Communisme - Justice Sociale",
+      "color": "#c2b1a0"
+    }
+  ],
+  "formats": [
+    {
+      "id": "bd",
+      "name": "BD",
+      "icon": "📚"
+    },
+    {
+      "id": "videos",
+      "name": "Vidéos",
+      "icon": "🎬"
+    },
+    {
+      "id": "films",
+      "name": "Films/Docu",
+      "icon": "🎞️"
+    },
+    {
+      "id": "podcasts",
+      "name": "Podcasts",
+      "icon": "🎧"
+    },
+    {
+      "id": "articles",
+      "name": "Articles",
+      "icon": "📄"
+    }
+  ],
+  "posts": [
+    {
+      "id": "post-001",
+      "title": "Le Capital au XXIe siècle",
+      "format": "bd",
+      "thematiques": ["economie", "inegalites"],
+      "content": "Une adaptation en bande dessinée du livre de Thomas Piketty. Une plongée accessible dans les mécanismes des inégalités économiques.\n\n**Pourquoi c'est important :**\nCette BD rend accessible l'une des analyses économiques les plus importantes de notre époque.\n\n[Lien vers l'éditeur](https://example.com)",
+      "imageUrl": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=400",
+      "embedUrl": null
+    },
+    {
+      "id": "post-002",
+      "title": "Usul - Néolibéralisme et Subjectivités",
+      "format": "videos",
+      "thematiques": ["economie", "pouvoir"],
+      "content": "Une série vidéo d'Usul qui décortique comment le néolibéralisme transforme nos manières de penser et d'agir.\n\n**Points clés :**\n- La construction du sujet entrepreneurial\n- L'intériorisation de la logique de marché\n- Les résistances possibles\n\nUne analyse brillante et accessible.",
+      "imageUrl": null,
+      "embedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+    },
+    {
+      "id": "post-003",
+      "title": "La Domination policière",
+      "format": "articles",
+      "thematiques": ["pouvoir", "inegalites"],
+      "content": "Un article de Mathieu Rigouste sur les nouvelles formes de domination policière dans les quartiers populaires.\n\n**Thèmes abordés :**\n- La militarisation de la police\n- Le contrôle des populations\n- Les héritages coloniaux\n\n[Lire l'article complet](https://example.com)",
+      "imageUrl": null,
+      "embedUrl": null
+    },
+    {
+      "id": "post-004",
+      "title": "Podcast - Kiffe ta race",
+      "format": "podcasts",
+      "thematiques": ["racismes"],
+      "content": "Un podcast essentiel qui parle de racisme, d'identités et de discriminations avec humour et profondeur.\n\nAnimé par Rokhaya Diallo et Grace Ly, ce podcast déconstruit les mécanismes du racisme ordinaire.",
+      "imageUrl": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=400",
+      "embedUrl": null
+    },
+    {
+      "id": "post-005",
+      "title": "Tout peut changer - Naomi Klein",
+      "format": "films",
+      "thematiques": ["ecologie", "economie"],
+      "content": "Documentaire basé sur le livre de Naomi Klein qui montre que la crise climatique est l'occasion de transformer notre système économique.\n\n**Message central :**\nLe capitalisme et l'écologie sont incompatibles. Il faut choisir.",
+      "imageUrl": "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=400",
+      "embedUrl": null
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-001",
+      "question": "Comment proposer une ressource ?",
+      "answer": "Vous pouvez nous envoyer vos suggestions par email à contact@ressources-critiques.fr. Nous étudions chaque proposition et ajoutons celles qui correspondent à notre ligne éditoriale.",
+      "relatedPosts": []
+    },
+    {
+      "id": "faq-002",
+      "question": "Quelle est votre ligne éditoriale ?",
+      "answer": "Nous référençons des ressources qui proposent une analyse critique du système capitaliste, des dominations (racisme, sexisme, LGBTQIphobies), de l'impérialisme et qui ouvrent des perspectives émancipatrices.",
+      "relatedPosts": ["post-001", "post-002"]
+    },
+    {
+      "id": "faq-003",
+      "question": "Les ressources sont-elles toutes gratuites ?",
+      "answer": "Nous essayons de privilégier les ressources gratuites ou accessibles (bibliothèques, médiathèques), mais certaines références importantes sont payantes. Nous l'indiquons toujours.",
+      "relatedPosts": []
+    }
+  ],
+  "comptes": [
+    {
+      "id": "compte-001",
+      "title": "@usul2000",
+      "format": "videos",
+      "thematiques": ["economie", "pouvoir"],
+      "content": "Vidéaste et essayiste, Usul propose des analyses politiques et culturelles d'une grande finesse. Ses vidéos longues formats sont des références.\n\n**Où le suivre :**\n- YouTube : Usul2000\n- Twitter : @usul2000",
+      "imageUrl": null,
+      "embedUrl": null
+    },
+    {
+      "id": "compte-002",
+      "title": "@RokhayaDiallo",
+      "format": "podcasts",
+      "thematiques": ["racismes"],
+      "content": "Journaliste et réalisatrice, Rokhaya Diallo est une voix essentielle sur les questions de racisme et de discriminations en France.\n\n**Où la suivre :**\n- Twitter : @RokhayaDiallo\n- Podcast : Kiffe ta race",
+      "imageUrl": null,
+      "embedUrl": null
+    }
+  ]
+}
