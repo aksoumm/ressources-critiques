@@ -7,70 +7,57 @@
   "thematiques": [
     {
       "id": "economie",
-      "name": "Économie - Capitalisme - Néolibéralisme",
-      "color": "#d4c5b0"
+      "name": "Économie - Capitalisme - Néolibéralisme"
     },
     {
       "id": "imperialisme",
-      "name": "Impérialisme - Colonisation - Néocolonialisme",
-      "color": "#b8a89a"
+      "name": "Impérialisme - Colonisation - Néocolonialisme"
     },
     {
       "id": "pouvoir",
-      "name": "Pouvoir - Média - Justice",
-      "color": "#9d8d7f"
+      "name": "Pouvoir - Média - Justice"
     },
     {
       "id": "inegalites",
-      "name": "Inégalités - Luttes sociales - Travail",
-      "color": "#c9b8a3"
+      "name": "Inégalités - Luttes sociales - Travail"
     },
     {
       "id": "racismes",
-      "name": "Racismes - Féminisme - Luttes LGBTQIA+",
-      "color": "#a89585"
+      "name": "Racismes - Féminisme - Luttes LGBTQIA+"
     },
     {
       "id": "nationalisme",
-      "name": "Choc des cultures - Nationalisme - Fascisme",
-      "color": "#8a7a6c"
+      "name": "Choc des cultures - Nationalisme - Fascisme"
     },
     {
       "id": "ecologie",
-      "name": "Écologie",
-      "color": "#b5a594"
+      "name": "Écologie"
     },
     {
       "id": "communisme",
-      "name": "Communisme - Justice Sociale",
-      "color": "#c2b1a0"
+      "name": "Communisme - Justice Sociale"
     }
   ],
   "formats": [
     {
       "id": "bd",
-      "name": "BD",
-      "icon": "📚"
+      "name": "BD"
     },
     {
       "id": "videos",
-      "name": "Vidéos",
-      "icon": "🎬"
+      "name": "Vidéos"
     },
     {
       "id": "films",
-      "name": "Films/Docu",
-      "icon": "🎞️"
+      "name": "Films/Docu"
     },
     {
       "id": "podcasts",
-      "name": "Podcasts",
-      "icon": "🎧"
+      "name": "Podcasts"
     },
     {
       "id": "articles",
-      "name": "Articles",
-      "icon": "📄"
+      "name": "Articles"
     }
   ],
   "posts": [

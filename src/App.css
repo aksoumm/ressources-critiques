@@ -1,11 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Work+Sans:wght@400;500;600&display=swap');
 
 :root {
-  --color-bg: #f5f1eb;
-  --color-text: #1a1a1a;
-  --color-card-light: #e8dfd2;
-  --color-accent: #2a2a2a;
-  --color-hover: #3a3a3a;
+  --color-bg: #F3E9DC;
+  --color-text: #3E0703;
+  --color-card-light: #F3E9DC;
+  --color-accent: #660B05;
+  --color-secondary: #8C1007;
   
   --font-display: 'Fraunces', serif;
   --font-body: 'Work Sans', sans-serif;
@@ -71,51 +71,60 @@ body {
 /* View Switch */
 .view-switch {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: 0.5rem;
   justify-content: flex-end;
   margin-bottom: var(--spacing-xl);
+  align-items: center;
+  font-size: 1rem;
 }
 
-.view-switch button {
+.view-switch span {
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.view-switch a {
+  font-family: var(--font-body);
   font-weight: 600;
-  padding: var(--spacing-sm) var(--spacing-lg);
-  background: white;
-  border: 2px solid var(--color-text);
   color: var(--color-text);
   cursor: pointer;
+  text-decoration: none;
   transition: all 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
-.view-switch button:hover {
+.view-switch a:hover {
+  color: var(--color-secondary);
+}
+
+.view-switch a.active {
   background: var(--color-accent);
   color: white;
-}
-
-.view-switch button.active {
-  background: var(--color-text);
-  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
 }
 
 /* Cards Grid */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--spacing-lg);
   margin-bottom: var(--spacing-2xl);
 }
 
 .card {
   background: var(--color-card-light);
-  padding: var(--spacing-xl);
+  padding: var(--spacing-lg);
   border: 2px solid var(--color-text);
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .card::before {
@@ -125,7 +134,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.15);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -136,13 +145,7 @@ body {
 
 .card:hover {
   transform: translate(-4px, -4px);
-  box-shadow: 8px 8px 0 var(--color-text);
-}
-
-.card-icon {
-  font-size: 3rem;
-  margin-bottom: var(--spacing-md);
-  filter: grayscale(0.2);
+  box-shadow: 8px 8px 0 rgba(62, 7, 3, 0.3);
 }
 
 .card-title {
@@ -151,10 +154,13 @@ body {
   font-weight: 700;
   line-height: 1.2;
   color: var(--color-text);
+  position: relative;
+  z-index: 1;
+  text-align: center;
 }
 
 .card-special {
-  background: var(--color-text);
+  background: var(--color-secondary);
   color: white;
 }
 
@@ -164,17 +170,23 @@ body {
 
 /* Contact Box */
 .contact-box {
-  background: var(--color-text);
+  background: var(--color-accent);
   color: white;
-  padding: var(--spacing-xl);
+  padding: 1.5rem;
   text-align: center;
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--color-accent);
+  border-radius: 8px;
   margin-top: var(--spacing-2xl);
 }
 
 .contact-box p {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.6;
+  margin-bottom: 0.5rem;
+}
+
+.contact-box p:last-child {
+  margin-bottom: 0;
 }
 
 /* Page Title Section */
@@ -209,6 +221,7 @@ body {
   background: white;
   padding: var(--spacing-2xl);
   border: 3px solid var(--color-text);
+  border-radius: 8px;
   margin-bottom: var(--spacing-xl);
 }
 
@@ -223,8 +236,9 @@ body {
 .post-format {
   font-weight: 600;
   padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-text);
+  background: var(--color-accent);
   color: white;
+  border-radius: 6px;
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -240,6 +254,7 @@ body {
   font-size: 0.85rem;
   padding: var(--spacing-xs) var(--spacing-sm);
   border: 2px solid var(--color-text);
+  border-radius: 6px;
   font-weight: 500;
 }
 
@@ -255,6 +270,8 @@ body {
 .post-image {
   margin: var(--spacing-xl) 0;
   border: 2px solid var(--color-text);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .post-image img {
@@ -269,6 +286,8 @@ body {
   padding-bottom: 56.25%;
   height: 0;
   border: 2px solid var(--color-text);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .post-embed iframe {
@@ -308,9 +327,10 @@ body {
   font-size: 1rem;
   font-weight: 600;
   padding: var(--spacing-md) var(--spacing-xl);
-  background: var(--color-text);
+  background: var(--color-accent);
   color: white;
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--color-accent);
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
   text-transform: uppercase;
@@ -319,11 +339,16 @@ body {
 }
 
 .copy-link-btn:hover {
-  background: white;
-  color: var(--color-text);
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
 }
 
 /* FAQ Page */
+.faq-page {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
 .faq-list {
   max-width: 800px;
   margin: 0 auto var(--spacing-2xl) auto;
@@ -332,7 +357,9 @@ body {
 .faq-item {
   margin-bottom: var(--spacing-md);
   border: 2px solid var(--color-text);
+  border-radius: 12px;
   background: white;
+  overflow: hidden;
 }
 
 .faq-question {
@@ -349,6 +376,7 @@ body {
   justify-content: space-between;
   align-items: center;
   transition: background 0.2s ease;
+  color: var(--color-text);
 }
 
 .faq-question:hover {
@@ -396,6 +424,7 @@ body {
   padding: var(--spacing-sm) var(--spacing-md);
   background: var(--color-card-light);
   border: 2px solid var(--color-text);
+  border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
@@ -403,7 +432,7 @@ body {
 }
 
 .mini-card:hover {
-  background: var(--color-text);
+  background: var(--color-accent);
   color: white;
 }
 

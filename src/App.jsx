@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
 import './App.css';
 import data from './data.json';
@@ -19,6 +19,7 @@ function Header() {
 function ContactBox() {
   return (
     <div className="contact-box">
+      <p>Fait avec amour par des gens qui pensent encore qu'un meilleur monde est possible &lt;3</p>
       <p>{data.config.contactText}</p>
     </div>
   );
@@ -26,35 +27,11 @@ function ContactBox() {
 
 // Card Component
 function Card({ item, type, onClick }) {
-  const getIcon = () => {
-    if (type === 'format') {
-      return item.icon;
-    }
-    if (type === 'post' || type === 'compte') {
-      const format = data.formats.find(f => f.id === item.format);
-      return format ? format.icon : '📌';
-    }
-    return '📁';
-  };
-
-  const getColor = () => {
-    if (type === 'thematique') {
-      return item.color;
-    }
-    if (type === 'post' || type === 'compte') {
-      const mainThematique = data.thematiques.find(t => t.id === item.thematiques[0]);
-      return mainThematique ? mainThematique.color : '#d4c5b0';
-    }
-    return '#d4c5b0';
-  };
-
   return (
     <div 
-      className="card" 
-      style={{ backgroundColor: getColor() }}
+      className={`card ${type === 'special' ? 'card-special' : ''}`}
       onClick={onClick}
     >
-      <div className="card-icon">{getIcon()}</div>
       <h3 className="card-title">{item.name || item.title}</h3>
     </div>
   );
@@ -71,7 +48,6 @@ function RandomPostCard() {
 
   return (
     <div className="card card-special" onClick={handleClick}>
-      <div className="card-icon">🎲</div>
       <h3 className="card-title">Post au hasard</h3>
     </div>
   );
@@ -79,7 +55,7 @@ function RandomPostCard() {
 
 // Homepage
 function Homepage() {
-  const [viewMode, setViewMode] = useState('thematiques'); // 'thematiques' or 'formats'
+  const [viewMode, setViewMode] = useState('thematiques');
   const navigate = useNavigate();
 
   const items = viewMode === 'thematiques' ? data.thematiques : data.formats;
@@ -89,18 +65,22 @@ function Homepage() {
       <Header />
       
       <div className="view-switch">
-        <button 
+        <span>Trier par</span>
+        <a 
+          href="#" 
           className={viewMode === 'thematiques' ? 'active' : ''} 
-          onClick={() => setViewMode('thematiques')}
+          onClick={(e) => { e.preventDefault(); setViewMode('thematiques'); }}
         >
-          Thématiques
-        </button>
-        <button 
+          Thématique
+        </a>
+        <span>/</span>
+        <a 
+          href="#" 
           className={viewMode === 'formats' ? 'active' : ''} 
-          onClick={() => setViewMode('formats')}
+          onClick={(e) => { e.preventDefault(); setViewMode('formats'); }}
         >
-          Formats
-        </button>
+          Format
+        </a>
       </div>
 
       <div className="cards-grid">
@@ -115,13 +95,13 @@ function Homepage() {
         
         <Card 
           item={{ name: 'FAQ' }} 
-          type="special"
+          type="normal"
           onClick={() => navigate('/faq')}
         />
         
         <Card 
           item={{ name: 'Comptes à suivre' }} 
-          type="special"
+          type="normal"
           onClick={() => navigate('/comptes')}
         />
         
@@ -181,7 +161,7 @@ function FormatPage() {
       <Header />
       
       <div className="page-title-section">
-        <h2 className="page-title">{format.icon} {format.name}</h2>
+        <h2 className="page-title">{format.name}</h2>
       </div>
 
       <div className="cards-grid">
@@ -190,7 +170,7 @@ function FormatPage() {
             key={item.id} 
             item={item} 
             type={item.id.startsWith('compte') ? 'compte' : 'post'}
-            onClick={() => navigate(item.id.startsWith('compte') ? `/post/${item.id}` : `/post/${item.id}`)}
+            onClick={() => navigate(`/post/${item.id}`)}
           />
         ))}
       </div>
@@ -223,10 +203,10 @@ function PostPage() {
       
       <article className="post-content">
         <div className="post-meta">
-          <span className="post-format">{format?.icon} {format?.name}</span>
+          <span className="post-format">{format?.name}</span>
           <div className="post-thematiques">
             {thematiques.map(t => (
-              <span key={t.id} className="post-tag" style={{ backgroundColor: t.color }}>
+              <span key={t.id} className="post-tag">
                 {t.name}
               </span>
             ))}
