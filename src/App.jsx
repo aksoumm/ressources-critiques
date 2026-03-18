@@ -206,9 +206,13 @@ function PostPage() {
           <span className="post-format">{format?.name}</span>
           <div className="post-thematiques">
             {thematiques.map(t => (
-              <span key={t.id} className="post-tag">
+              <Link 
+                key={t.id} 
+                to={`/thematique/${t.id}`}
+                className="post-tag"
+              >
                 {t.name}
-              </span>
+              </Link>
             ))}
           </div>
         </div>
