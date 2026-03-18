@@ -258,6 +258,9 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
+  text-decoration: none;
+  color: var(--color-text);
+  display: inline-block;
 }
 
 .post-tag:hover {
