@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, createContext, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from './supabase';
+import ReactMarkdown from 'react-markdown';
 import './App.css';
 
 // ── Context Supabase ────────────────────────────────────────────────────────
@@ -665,19 +666,10 @@ function PostPage() {
   }
   crumbItems.push({ label: post.title.toLowerCase().slice(0, 50) });
 
-  // Render content with basic markdown-like transforms
-  const renderContent = (text) => {
-    if (!text) return null;
-    const paragraphs = text.split(/\n\n+/).filter(Boolean);
-    return paragraphs.map((p, i) => (
-      <p key={i} dangerouslySetInnerHTML={{
-        __html: p
-          .replace(/\n/g, '<br/>')
-          .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      }} />
-    ));
+  const markdownComponents = {
+    a: ({ href, children }) => (
+      <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+    ),
   };
 
   return (
@@ -727,7 +719,11 @@ function PostPage() {
         )}
 
         <div className="article-body">
-          {renderContent(post.content)}
+          {post.content && (
+            <ReactMarkdown components={markdownComponents}>
+              {post.content}
+            </ReactMarkdown>
+          )}
         </div>
 
         {thematiques.length > 0 && (
