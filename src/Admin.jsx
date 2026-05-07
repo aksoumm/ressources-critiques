@@ -1,128 +1,253 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from './supabase';
 import './Admin.css';
-import data from './data.json';
 
 function Admin() {
+  // Auth state
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentData, setCurrentData] = useState(data);
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
+
+  // Data state
+  const [posts, setPosts] = useState([]);
+  const [comptes, setComptes] = useState([]);
+  const [faq, setFaq] = useState([]);
+  const [config, setConfig] = useState({});
+  const [thematiques, setThematiques] = useState([]);
+  const [formats, setFormats] = useState([]);
+
+  // UI state
   const [activeTab, setActiveTab] = useState('posts');
   const [editingItem, setEditingItem] = useState(null);
+  const [saving, setSaving] = useState(false);
 
-  // Simple password protection (in production, use proper auth)
-  const ADMIN_PASSWORD = 'admin123'; // CHANGE THIS!
+  // Check session on mount
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setUser(session.user);
+        loadProfile(session.user.id);
+      } else {
+        setAuthLoading(false);
+      }
+    });
 
-  const handleLogin = (e) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setUser(session.user);
+        loadProfile(session.user.id);
+      } else {
+        setUser(null);
+        setProfile(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  async function loadProfile(userId) {
+    const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
+    setProfile(data);
+    setAuthLoading(false);
+  }
+
+  // Load all data when authenticated
+  useEffect(() => {
+    if (user && profile) fetchAllData();
+  }, [user, profile]);
+
+  async function fetchAllData() {
+    const [
+      { data: p }, { data: c }, { data: f },
+      { data: cfg }, { data: th }, { data: fm }
+    ] = await Promise.all([
+      supabase.from('posts').select('*').order('published_at', { ascending: false }),
+      supabase.from('comptes').select('*').order('published_at', { ascending: false }),
+      supabase.from('faq').select('*').order('ordre'),
+      supabase.from('config').select('*'),
+      supabase.from('thematiques').select('*').order('ordre'),
+      supabase.from('formats').select('*').order('ordre')
+    ]);
+    setPosts(p || []);
+    setComptes(c || []);
+    setFaq(f || []);
+    setThematiques(th || []);
+    setFormats(fm || []);
+    const cfgObj = {};
+    (cfg || []).forEach(r => { cfgObj[r.key] = r.value; });
+    setConfig(cfgObj);
+  }
+
+  // Auth handlers
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-    } else {
-      alert('Mot de passe incorrect');
+    setAuthError('');
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) setAuthError(error.message);
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setProfile(null);
+  };
+
+  // CRUD: Posts
+  const addNewPost = async () => {
+    setSaving(true);
+    const { data, error } = await supabase.from('posts').insert({
+      titre: 'Nouveau post',
+      format_id: 'articles',
+      thematiques: ['economie'],
+      contenu: 'Description du post...',
+      image_url: null,
+      embed_url: null,
+      status: 'draft',
+      created_by: user.id
+    }).select().single();
+    setSaving(false);
+    if (!error && data) {
+      setPosts([data, ...posts]);
+      setEditingItem(data);
     }
   };
 
-  const handleSave = () => {
-    const dataStr = JSON.stringify(currentData, null, 2);
-    const blob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'data.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    alert('Fichier data.json téléchargé ! Remplacez le fichier dans votre projet.');
+  const updatePost = async (id, updates) => {
+    const { error } = await supabase.from('posts').update(updates).eq('id', id);
+    if (!error) {
+      setPosts(posts.map(p => p.id === id ? { ...p, ...updates } : p));
+      setEditingItem(prev => prev?.id === id ? { ...prev, ...updates } : prev);
+    }
   };
 
-  const addNewPost = () => {
-    const newPost = {
-      id: `post-${Date.now()}`,
-      title: 'Nouveau post',
-      format: 'articles',
+  const deletePost = async (id) => {
+    if (!window.confirm('Supprimer ce post ?')) return;
+    const { error } = await supabase.from('posts').delete().eq('id', id);
+    if (!error) {
+      setPosts(posts.filter(p => p.id !== id));
+      setEditingItem(null);
+    }
+  };
+
+  // CRUD: Comptes
+  const addNewCompte = async () => {
+    setSaving(true);
+    const { data, error } = await supabase.from('comptes').insert({
+      titre: '@nouveau_compte',
+      format_id: 'videos',
       thematiques: ['economie'],
-      content: 'Description du post...',
-      imageUrl: null,
-      embedUrl: null
-    };
-    setCurrentData({
-      ...currentData,
-      posts: [...currentData.posts, newPost]
-    });
-    setEditingItem(newPost);
+      contenu: 'Description du compte...',
+      image_url: null,
+      embed_url: null,
+      status: 'draft',
+      created_by: user.id
+    }).select().single();
+    setSaving(false);
+    if (!error && data) {
+      setComptes([data, ...comptes]);
+      setEditingItem(data);
+    }
   };
 
-  const addNewCompte = () => {
-    const newCompte = {
-      id: `compte-${Date.now()}`,
-      title: '@nouveau_compte',
-      format: 'videos',
-      thematiques: ['economie'],
-      content: 'Description du compte...',
-      imageUrl: null,
-      embedUrl: null
-    };
-    setCurrentData({
-      ...currentData,
-      comptes: [...currentData.comptes, newCompte]
-    });
-    setEditingItem(newCompte);
+  const updateCompte = async (id, updates) => {
+    const { error } = await supabase.from('comptes').update(updates).eq('id', id);
+    if (!error) {
+      setComptes(comptes.map(c => c.id === id ? { ...c, ...updates } : c));
+      setEditingItem(prev => prev?.id === id ? { ...prev, ...updates } : prev);
+    }
   };
 
-  const addNewFAQ = () => {
-    const newFAQ = {
-      id: `faq-${Date.now()}`,
+  const deleteCompte = async (id) => {
+    if (!window.confirm('Supprimer ce compte ?')) return;
+    const { error } = await supabase.from('comptes').delete().eq('id', id);
+    if (!error) {
+      setComptes(comptes.filter(c => c.id !== id));
+      setEditingItem(null);
+    }
+  };
+
+  // CRUD: FAQ
+  const addNewFAQ = async () => {
+    setSaving(true);
+    const { data, error } = await supabase.from('faq').insert({
       question: 'Nouvelle question ?',
-      answer: 'Réponse...',
-      relatedPosts: []
-    };
-    setCurrentData({
-      ...currentData,
-      faq: [...currentData.faq, newFAQ]
-    });
-    setEditingItem(newFAQ);
-  };
-
-  const deleteItem = (type, id) => {
-    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cet élément ?')) return;
-    
-    const newData = { ...currentData };
-    if (type === 'posts') {
-      newData.posts = newData.posts.filter(p => p.id !== id);
-    } else if (type === 'comptes') {
-      newData.comptes = newData.comptes.filter(c => c.id !== id);
-    } else if (type === 'faq') {
-      newData.faq = newData.faq.filter(f => f.id !== id);
+      reponse: 'Réponse...',
+      posts_lies: [],
+      ordre: faq.length
+    }).select().single();
+    setSaving(false);
+    if (!error && data) {
+      setFaq([...faq, data]);
+      setEditingItem(data);
     }
-    setCurrentData(newData);
-    setEditingItem(null);
   };
 
-  const updateItem = (type, id, updates) => {
-    const newData = { ...currentData };
-    if (type === 'posts') {
-      const index = newData.posts.findIndex(p => p.id === id);
-      newData.posts[index] = { ...newData.posts[index], ...updates };
-    } else if (type === 'comptes') {
-      const index = newData.comptes.findIndex(c => c.id === id);
-      newData.comptes[index] = { ...newData.comptes[index], ...updates };
-    } else if (type === 'faq') {
-      const index = newData.faq.findIndex(f => f.id === id);
-      newData.faq[index] = { ...newData.faq[index], ...updates };
+  const updateFAQ = async (id, updates) => {
+    const { error } = await supabase.from('faq').update(updates).eq('id', id);
+    if (!error) {
+      setFaq(faq.map(f => f.id === id ? { ...f, ...updates } : f));
+      setEditingItem(prev => prev?.id === id ? { ...prev, ...updates } : prev);
     }
-    setCurrentData(newData);
   };
 
-  if (!isAuthenticated) {
+  const deleteFAQ = async (id) => {
+    if (!window.confirm('Supprimer cette question ?')) return;
+    const { error } = await supabase.from('faq').delete().eq('id', id);
+    if (!error) {
+      setFaq(faq.filter(f => f.id !== id));
+      setEditingItem(null);
+    }
+  };
+
+  // Config
+  const updateConfig = async (key, value) => {
+    setConfig({ ...config, [key]: value });
+    await supabase.from('config').upsert({ key, value });
+  };
+
+  // Publish/Unpublish
+  const togglePublish = async (table, item) => {
+    const isPublished = item.status === 'published';
+    const updates = isPublished
+      ? { status: 'draft' }
+      : { status: 'published', published_at: new Date().toISOString() };
+
+    if (table === 'posts') await updatePost(item.id, updates);
+    else await updateCompte(item.id, updates);
+  };
+
+  // Loading
+  if (authLoading) {
+    return (
+      <div className="admin-login">
+        <div className="login-box"><p>Chargement...</p></div>
+      </div>
+    );
+  }
+
+  // Login screen
+  if (!user) {
     return (
       <div className="admin-login">
         <div className="login-box">
           <h1>Back-Office</h1>
           <form onSubmit={handleLogin}>
             <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
               type="password"
               placeholder="Mot de passe"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            {authError && <p className="auth-error">{authError}</p>}
             <button type="submit">Se connecter</button>
           </form>
         </div>
@@ -130,37 +255,54 @@ function Admin() {
     );
   }
 
+  // Access denied
+  if (profile && profile.role !== 'admin' && profile.role !== 'contributor') {
+    return (
+      <div className="admin-login">
+        <div className="login-box">
+          <h1>Accès refusé</h1>
+          <p>Votre compte n'a pas les droits d'accès au back-office.</p>
+          <button onClick={handleLogout}>Se déconnecter</button>
+        </div>
+      </div>
+    );
+  }
+
+  // Helper to get current list and handlers
+  const currentItems = activeTab === 'posts' ? posts : activeTab === 'comptes' ? comptes : faq;
+
   return (
     <div className="admin-panel">
       <header className="admin-header">
-        <h1>Back-Office - Gestion du contenu</h1>
-        <button className="save-btn" onClick={handleSave}>
-          💾 Télécharger data.json
-        </button>
+        <h1>Back-Office</h1>
+        <div className="admin-header-right">
+          <span className="admin-user">{user.email} ({profile?.role})</span>
+          <button className="save-btn" onClick={handleLogout}>Déconnexion</button>
+        </div>
       </header>
 
       <div className="admin-tabs">
-        <button 
-          className={activeTab === 'posts' ? 'active' : ''} 
-          onClick={() => setActiveTab('posts')}
+        <button
+          className={activeTab === 'posts' ? 'active' : ''}
+          onClick={() => { setActiveTab('posts'); setEditingItem(null); }}
         >
-          Posts ({currentData.posts.length})
+          Posts ({posts.length})
         </button>
-        <button 
-          className={activeTab === 'comptes' ? 'active' : ''} 
-          onClick={() => setActiveTab('comptes')}
+        <button
+          className={activeTab === 'comptes' ? 'active' : ''}
+          onClick={() => { setActiveTab('comptes'); setEditingItem(null); }}
         >
-          Comptes ({currentData.comptes.length})
+          Comptes ({comptes.length})
         </button>
-        <button 
-          className={activeTab === 'faq' ? 'active' : ''} 
-          onClick={() => setActiveTab('faq')}
+        <button
+          className={activeTab === 'faq' ? 'active' : ''}
+          onClick={() => { setActiveTab('faq'); setEditingItem(null); }}
         >
-          FAQ ({currentData.faq.length})
+          FAQ ({faq.length})
         </button>
-        <button 
-          className={activeTab === 'config' ? 'active' : ''} 
-          onClick={() => setActiveTab('config')}
+        <button
+          className={activeTab === 'config' ? 'active' : ''}
+          onClick={() => { setActiveTab('config'); setEditingItem(null); }}
         >
           Configuration
         </button>
@@ -170,15 +312,20 @@ function Admin() {
         <div className="items-list">
           {activeTab === 'posts' && (
             <>
-              <button className="add-btn" onClick={addNewPost}>+ Nouveau Post</button>
-              {currentData.posts.map(post => (
-                <div 
-                  key={post.id} 
+              <button className="add-btn" onClick={addNewPost} disabled={saving}>+ Nouveau Post</button>
+              {posts.map(post => (
+                <div
+                  key={post.id}
                   className={`item-card ${editingItem?.id === post.id ? 'active' : ''}`}
                   onClick={() => setEditingItem(post)}
                 >
-                  <h3>{post.title}</h3>
-                  <span className="item-meta">{post.format} • {post.thematiques.join(', ')}</span>
+                  <h3>{post.titre}</h3>
+                  <span className="item-meta">
+                    {post.format_id} • {(post.thematiques || []).join(', ')}
+                  </span>
+                  <span className={`item-status ${post.status}`}>
+                    {post.status === 'published' ? 'Publié' : 'Brouillon'}
+                  </span>
                 </div>
               ))}
             </>
@@ -186,15 +333,20 @@ function Admin() {
 
           {activeTab === 'comptes' && (
             <>
-              <button className="add-btn" onClick={addNewCompte}>+ Nouveau Compte</button>
-              {currentData.comptes.map(compte => (
-                <div 
-                  key={compte.id} 
+              <button className="add-btn" onClick={addNewCompte} disabled={saving}>+ Nouveau Compte</button>
+              {comptes.map(compte => (
+                <div
+                  key={compte.id}
                   className={`item-card ${editingItem?.id === compte.id ? 'active' : ''}`}
                   onClick={() => setEditingItem(compte)}
                 >
-                  <h3>{compte.title}</h3>
-                  <span className="item-meta">{compte.format} • {compte.thematiques.join(', ')}</span>
+                  <h3>{compte.titre}</h3>
+                  <span className="item-meta">
+                    {compte.format_id} • {(compte.thematiques || []).join(', ')}
+                  </span>
+                  <span className={`item-status ${compte.status}`}>
+                    {compte.status === 'published' ? 'Publié' : 'Brouillon'}
+                  </span>
                 </div>
               ))}
             </>
@@ -202,14 +354,14 @@ function Admin() {
 
           {activeTab === 'faq' && (
             <>
-              <button className="add-btn" onClick={addNewFAQ}>+ Nouvelle Question</button>
-              {currentData.faq.map(faq => (
-                <div 
-                  key={faq.id} 
-                  className={`item-card ${editingItem?.id === faq.id ? 'active' : ''}`}
-                  onClick={() => setEditingItem(faq)}
+              <button className="add-btn" onClick={addNewFAQ} disabled={saving}>+ Nouvelle Question</button>
+              {faq.map(item => (
+                <div
+                  key={item.id}
+                  className={`item-card ${editingItem?.id === item.id ? 'active' : ''}`}
+                  onClick={() => setEditingItem(item)}
                 >
-                  <h3>{faq.question}</h3>
+                  <h3>{item.question}</h3>
                 </div>
               ))}
             </>
@@ -222,32 +374,23 @@ function Admin() {
                 <label>Nom du site</label>
                 <input
                   type="text"
-                  value={currentData.config.siteName}
-                  onChange={(e) => setCurrentData({
-                    ...currentData,
-                    config: { ...currentData.config, siteName: e.target.value }
-                  })}
+                  value={config.siteName || ''}
+                  onChange={(e) => updateConfig('siteName', e.target.value)}
                 />
               </div>
               <div className="form-group">
                 <label>Tagline</label>
                 <input
                   type="text"
-                  value={currentData.config.tagline}
-                  onChange={(e) => setCurrentData({
-                    ...currentData,
-                    config: { ...currentData.config, tagline: e.target.value }
-                  })}
+                  value={config.tagline || ''}
+                  onChange={(e) => updateConfig('tagline', e.target.value)}
                 />
               </div>
               <div className="form-group">
                 <label>Texte de contact</label>
                 <textarea
-                  value={currentData.config.contactText}
-                  onChange={(e) => setCurrentData({
-                    ...currentData,
-                    config: { ...currentData.config, contactText: e.target.value }
-                  })}
+                  value={config.contactText || ''}
+                  onChange={(e) => updateConfig('contactText', e.target.value)}
                 />
               </div>
             </div>
@@ -255,96 +398,105 @@ function Admin() {
         </div>
 
         <div className="item-editor">
-          {editingItem && (activeTab === 'posts' || activeTab === 'comptes') && (
-            <>
-              <div className="editor-header">
-                <h2>Édition</h2>
-                <button 
-                  className="delete-btn"
-                  onClick={() => deleteItem(activeTab, editingItem.id)}
-                >
-                  🗑️ Supprimer
-                </button>
-              </div>
+          {editingItem && (activeTab === 'posts' || activeTab === 'comptes') && (() => {
+            const isPost = activeTab === 'posts';
+            const update = isPost ? updatePost : updateCompte;
+            const remove = isPost ? deletePost : deleteCompte;
+            const item = editingItem;
 
-              <div className="form-group">
-                <label>Titre</label>
-                <input
-                  type="text"
-                  value={editingItem.title}
-                  onChange={(e) => updateItem(activeTab, editingItem.id, { title: e.target.value })}
-                />
-              </div>
+            return (
+              <>
+                <div className="editor-header">
+                  <h2>Édition</h2>
+                  <div className="editor-actions">
+                    <button
+                      className={`publish-btn ${item.status === 'published' ? 'unpublish' : 'publish'}`}
+                      onClick={() => togglePublish(activeTab, item)}
+                    >
+                      {item.status === 'published' ? 'Dépublier' : 'Publier'}
+                    </button>
+                    <button className="delete-btn" onClick={() => remove(item.id)}>
+                      Supprimer
+                    </button>
+                  </div>
+                </div>
 
-              <div className="form-group">
-                <label>Format</label>
-                <select
-                  value={editingItem.format}
-                  onChange={(e) => updateItem(activeTab, editingItem.id, { format: e.target.value })}
-                >
-                  {currentData.formats.map(f => (
-                    <option key={f.id} value={f.id}>{f.name}</option>
-                  ))}
-                </select>
-              </div>
+                <div className="form-group">
+                  <label>Titre</label>
+                  <input
+                    type="text"
+                    value={item.titre || ''}
+                    onChange={(e) => update(item.id, { titre: e.target.value })}
+                  />
+                </div>
 
-              <div className="form-group">
-                <label>Thématiques (maintenez Ctrl pour sélection multiple)</label>
-                <select
-                  multiple
-                  value={editingItem.thematiques}
-                  onChange={(e) => {
-                    const selected = Array.from(e.target.selectedOptions, option => option.value);
-                    updateItem(activeTab, editingItem.id, { thematiques: selected });
-                  }}
-                  style={{ minHeight: '150px' }}
-                >
-                  {currentData.thematiques.map(t => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
-              </div>
+                <div className="form-group">
+                  <label>Format</label>
+                  <select
+                    value={item.format_id || ''}
+                    onChange={(e) => update(item.id, { format_id: e.target.value })}
+                  >
+                    {formats.map(f => (
+                      <option key={f.id} value={f.id}>{f.label}</option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="form-group">
-                <label>Contenu (Markdown supporté: **gras**, liens [texte](url))</label>
-                <textarea
-                  value={editingItem.content}
-                  onChange={(e) => updateItem(activeTab, editingItem.id, { content: e.target.value })}
-                  rows="10"
-                />
-              </div>
+                <div className="form-group">
+                  <label>Thématiques (maintenez Ctrl pour sélection multiple)</label>
+                  <select
+                    multiple
+                    value={item.thematiques || []}
+                    onChange={(e) => {
+                      const selected = Array.from(e.target.selectedOptions, o => o.value);
+                      update(item.id, { thematiques: selected });
+                    }}
+                    style={{ minHeight: '150px' }}
+                  >
+                    {thematiques.map(t => (
+                      <option key={t.id} value={t.id}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="form-group">
-                <label>URL Image (optionnel)</label>
-                <input
-                  type="text"
-                  value={editingItem.imageUrl || ''}
-                  onChange={(e) => updateItem(activeTab, editingItem.id, { imageUrl: e.target.value })}
-                  placeholder="https://example.com/image.jpg"
-                />
-              </div>
+                <div className="form-group">
+                  <label>Contenu (Markdown supporté: **gras**, liens [texte](url))</label>
+                  <textarea
+                    value={item.contenu || ''}
+                    onChange={(e) => update(item.id, { contenu: e.target.value })}
+                    rows="10"
+                  />
+                </div>
 
-              <div className="form-group">
-                <label>URL Embed YouTube/autre (optionnel)</label>
-                <input
-                  type="text"
-                  value={editingItem.embedUrl || ''}
-                  onChange={(e) => updateItem(activeTab, editingItem.id, { embedUrl: e.target.value })}
-                  placeholder="https://www.youtube.com/embed/VIDEO_ID"
-                />
-              </div>
-            </>
-          )}
+                <div className="form-group">
+                  <label>URL Image (optionnel)</label>
+                  <input
+                    type="text"
+                    value={item.image_url || ''}
+                    onChange={(e) => update(item.id, { image_url: e.target.value })}
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>URL Embed YouTube/autre (optionnel)</label>
+                  <input
+                    type="text"
+                    value={item.embed_url || ''}
+                    onChange={(e) => update(item.id, { embed_url: e.target.value })}
+                    placeholder="https://www.youtube.com/embed/VIDEO_ID"
+                  />
+                </div>
+              </>
+            );
+          })()}
 
           {editingItem && activeTab === 'faq' && (
             <>
               <div className="editor-header">
                 <h2>Édition FAQ</h2>
-                <button 
-                  className="delete-btn"
-                  onClick={() => deleteItem('faq', editingItem.id)}
-                >
-                  🗑️ Supprimer
+                <button className="delete-btn" onClick={() => deleteFAQ(editingItem.id)}>
+                  Supprimer
                 </button>
               </div>
 
@@ -352,16 +504,16 @@ function Admin() {
                 <label>Question</label>
                 <input
                   type="text"
-                  value={editingItem.question}
-                  onChange={(e) => updateItem('faq', editingItem.id, { question: e.target.value })}
+                  value={editingItem.question || ''}
+                  onChange={(e) => updateFAQ(editingItem.id, { question: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
                 <label>Réponse</label>
                 <textarea
-                  value={editingItem.answer}
-                  onChange={(e) => updateItem('faq', editingItem.id, { answer: e.target.value })}
+                  value={editingItem.reponse || ''}
+                  onChange={(e) => updateFAQ(editingItem.id, { reponse: e.target.value })}
                   rows="5"
                 />
               </div>
@@ -370,12 +522,12 @@ function Admin() {
                 <label>Posts liés (IDs séparés par virgule)</label>
                 <input
                   type="text"
-                  value={editingItem.relatedPosts.join(', ')}
+                  value={(editingItem.posts_lies || []).join(', ')}
                   onChange={(e) => {
                     const ids = e.target.value.split(',').map(id => id.trim()).filter(id => id);
-                    updateItem('faq', editingItem.id, { relatedPosts: ids });
+                    updateFAQ(editingItem.id, { posts_lies: ids });
                   }}
-                  placeholder="post-001, post-002"
+                  placeholder="1, 2, 3"
                 />
               </div>
             </>
@@ -387,16 +539,6 @@ function Admin() {
             </div>
           )}
         </div>
-      </div>
-
-      <div className="admin-instructions">
-        <h3>📝 Instructions</h3>
-        <ol>
-          <li>Éditez vos posts, comptes et FAQ dans ce back-office</li>
-          <li>Cliquez sur "Télécharger data.json" quand vous avez terminé</li>
-          <li>Remplacez le fichier data.json dans votre projet</li>
-          <li>Déployez votre site (Netlify/Vercel détecte automatiquement les changements)</li>
-        </ol>
       </div>
     </div>
   );
