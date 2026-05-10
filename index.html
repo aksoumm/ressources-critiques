@@ -11,6 +11,9 @@
     <script defer src="https://cloud.umami.is/script.js" data-website-id="ba76c100-c7b8-4ccf-8d1a-418db150110a"></script>
   </head>
   <body>
+    <script>
+      (function(){var h=window.location.hash;if(h&&(h.indexOf('type=invite')!==-1||h.indexOf('type=recovery')!==-1)){window.location.replace('/admin.html'+h);}})();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

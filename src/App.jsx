@@ -4,13 +4,6 @@ import { supabase } from './supabase';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
-// Redirect invite/recovery tokens to admin.html
-(function() {
-  const hash = window.location.hash;
-  if (hash && (hash.includes('type=invite') || hash.includes('type=recovery'))) {
-    window.location.replace('/admin.html' + hash);
-  }
-})();
 
 // ── Context Supabase ────────────────────────────────────────────────────────
 const DataContext = createContext(null);
