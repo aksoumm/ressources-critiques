@@ -51,9 +51,10 @@ function Admin() {
 
   // Check session on mount
   useEffect(() => {
-    // Detect invite/recovery token in URL hash before session resolves
+    // Detect invite/recovery token in URL hash or query params
     const hash = window.location.hash;
-    const hasInviteToken = hash.includes('type=invite') || hash.includes('type=recovery') || hash.includes('access_token');
+    const search = window.location.search;
+    const hasInviteToken = hash.includes('type=invite') || hash.includes('type=recovery') || hash.includes('access_token') || search.includes('code=');
     if (hasInviteToken) {
       setIsInviteCallback(true);
     }
