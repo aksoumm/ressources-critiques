@@ -297,6 +297,7 @@ function Admin() {
       const { data, error } = await supabase.functions.invoke('admin-list-users', {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
+      console.log('[fetchUsers] Edge Function response:', { data, error });
       if (!error && data?.users) {
         setUsers(data.users);
         setUsersLoading(false);
@@ -304,7 +305,9 @@ function Admin() {
       }
     }
     // Fallback: direct query (limited by RLS)
+    console.log('[fetchUsers] Falling back to direct query');
     const { data, error } = await supabase.from('profiles').select('*');
+    console.log('[fetchUsers] Direct query result:', { data, error });
     if (error) {
       showToast('Erreur lors du chargement des utilisateurs', 'error');
     } else {
