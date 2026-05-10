@@ -290,6 +290,19 @@ function Admin() {
   // Users management (admin only)
   const fetchUsers = async () => {
     setUsersLoading(true);
+    // Use Edge Function to bypass RLS and list all users
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      const { data, error } = await supabase.functions.invoke('admin-list-users', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!error && data?.users) {
+        setUsers(data.users);
+        setUsersLoading(false);
+        return;
+      }
+    }
+    // Fallback: direct query (limited by RLS)
     const { data, error } = await supabase.from('profiles').select('*');
     if (error) {
       showToast('Erreur lors du chargement des utilisateurs', 'error');
