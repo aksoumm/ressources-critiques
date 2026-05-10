@@ -4,6 +4,14 @@ import { supabase } from './supabase';
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
+// Redirect invite/recovery tokens to admin.html
+(function() {
+  const hash = window.location.hash;
+  if (hash && (hash.includes('type=invite') || hash.includes('type=recovery'))) {
+    window.location.replace('/admin.html' + hash);
+  }
+})();
+
 // ── Context Supabase ────────────────────────────────────────────────────────
 const DataContext = createContext(null);
 function useData() { return useContext(DataContext); }
@@ -339,7 +347,7 @@ function Homepage() {
   };
 
   // Build cells: dynamic items + FAQ + Comptes
-  const totalCells = items.length + 2; // +FAQ +Comptes
+  const totalCells = items.length + 1; // +FAQ
 
   return (
     <div className="page-root">
@@ -415,17 +423,23 @@ function Homepage() {
             iconKey="faq"
             onClick={() => navigate('/faq')}
           />
-          <Cell
-            num={String(items.length + 2).padStart(2, '0')}
-            total={totalCells}
-            title="Comptes à suivre"
-            sub="Voix · Médias · Penseurs"
-            tags={[]}
-            count={data.comptes.length}
-            iconKey="accounts"
-            onClick={() => navigate('/comptes')}
-          />
         </section>
+
+        {/* COMPTES BANNER */}
+        <a href="/comptes" className="comptes-banner" onClick={(e) => { e.preventDefault(); navigate('/comptes'); }}>
+          <div className="comptes-banner-l">
+            <span className="comptes-banner-tag">{String(items.length + 2).padStart(2, '0')} / {totalCells + 1} · comptes</span>
+            <h3 className="comptes-banner-title">
+              comptes à suivre
+              <span className="comptes-banner-arrow" aria-hidden="true">↗</span>
+            </h3>
+            <p className="comptes-banner-sub">Voix · Médias · Penseurs — {data.comptes.length} comptes référencés.</p>
+          </div>
+          <div className="comptes-banner-tags" aria-hidden="true">
+            <span>TWITTER</span><span>MASTODON</span><span>BLUESKY</span>
+            <span>TWITTER</span><span>MASTODON</span><span>BLUESKY</span>
+          </div>
+        </a>
 
         {/* RANDOM BANNER */}
         <a href="#" className="random" onClick={(e) => { e.preventDefault(); handleRandom(); }}>
