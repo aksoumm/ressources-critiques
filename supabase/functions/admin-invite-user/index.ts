@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     console.log("[admin-invite-user] Inviting:", email, "with role:", role);
 
     const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${siteUrl}/admin.html`,
+      redirectTo: `${siteUrl}/reugny.html`,
     });
 
     console.log("[admin-invite-user] inviteUserByEmail result:", JSON.stringify({ user_id: inviteData?.user?.id, error: inviteError?.message }));

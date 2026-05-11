@@ -336,7 +336,7 @@ function Admin() {
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email: inviteEmail,
       password: tempPassword,
-      options: { emailRedirectTo: window.location.origin + '/admin.html' },
+      options: { emailRedirectTo: window.location.origin + '/reugny.html' },
     });
     if (signUpError) {
       showToast(signUpError.message, 'error');
@@ -369,7 +369,7 @@ function Admin() {
     }
     // Fallback: resetPasswordForEmail
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(targetEmail, {
-      redirectTo: window.location.origin + '/admin.html',
+      redirectTo: window.location.origin + '/reugny.html',
     });
     if (resetError) {
       showToast(resetError.message, 'error');

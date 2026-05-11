@@ -18,14 +18,14 @@ npm run dev
 
 # Back-office (admin)
 npm run admin
-# Ouvrez http://localhost:5173/admin.html
+# Ouvrez http://localhost:5173/reugny.html
 ```
 
 ## Workflow typique d'utilisation
 
 ### Ajouter du contenu
 
-1. **Accédez au back-office** : `http://localhost:5173/admin.html`
+1. **Accédez au back-office** : `http://localhost:5173/reugny.html`
 2. **Connectez-vous** avec le mot de passe (par défaut : `admin123`)
 3. **Créez un nouveau post** :
    - Cliquez sur "+ Nouveau Post"

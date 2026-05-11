@@ -89,7 +89,7 @@ ressources-critiques/
 ├── vercel.json                   # Config déploiement Vercel
 ├── netlify.toml                  # Config déploiement Netlify
 ├── index.html                    # Shell HTML — site public
-├── admin.html                    # Shell HTML — dashboard admin
+├── reugny.html                    # Shell HTML — dashboard admin
 ├── migrate.mjs                   # Script de migration data.json → Supabase
 ├── install.sh                    # Script d'installation Linux/macOS
 ├── install.bat                   # Script d'installation Windows
@@ -195,7 +195,7 @@ npm run admin
 | Application | URL locale |
 |---|---|
 | Site public | `http://localhost:5173` |
-| Admin | `http://localhost:5173/admin.html` |
+| Admin | `http://localhost:5173/reugny.html` |
 
 ---
 
@@ -329,7 +329,7 @@ npm run preview    # Prévisualise le build en local
 
 Vite produit un build avec double entrée :
 - `dist/index.html` → Site public
-- `dist/admin.html` → Dashboard admin
+- `dist/reugny.html` → Dashboard admin
 
 ---
 

@@ -109,7 +109,7 @@ https://ressources-critiques-XXXXXXX.vercel.app
 - [ ] Page d'accueil avec le switch Thématiques/Formats
 - [ ] Cliquez sur une carte thématique
 - [ ] Ouvrez un post
-- [ ] Accédez au back-office : `/admin.html`
+- [ ] Accédez au back-office : `/reugny.html`
 - [ ] Connectez-vous avec `admin123`
 
 ---
@@ -118,7 +118,7 @@ https://ressources-critiques-XXXXXXX.vercel.app
 
 ### Via le back-office (le plus simple)
 
-1. **Allez sur** : `https://votre-site.vercel.app/admin.html`
+1. **Allez sur** : `https://votre-site.vercel.app/reugny.html`
 2. **Connectez-vous** avec `admin123`
 3. **Ajoutez un nouveau post** :
    - Cliquez "+ Nouveau Post"
@@ -265,7 +265,7 @@ Si le problème persiste, vérifiez que `vercel.json` est bien à la racine du p
 ### "Admin ne s'affiche pas"
 
 **Solution** :
-Assurez-vous d'accéder à `https://votre-site.vercel.app/admin.html` (avec `.html`)
+Assurez-vous d'accéder à `https://votre-site.vercel.app/reugny.html` (avec `.html`)
 
 ### "Les modifications ne s'affichent pas"
 

@@ -27,7 +27,7 @@ if [ $? -eq 0 ]; then
     echo ""
     echo "Commandes disponibles :"
     echo "  npm run dev       → Lance le site (http://localhost:5173)"
-    echo "  npm run admin     → Lance le back-office (http://localhost:5173/admin.html)"
+    echo "  npm run admin     → Lance le back-office (http://localhost:5173/reugny.html)"
     echo "  npm run build     → Build pour production"
     echo ""
     echo "📖 Consultez README.md ou QUICK_START.md pour plus d'infos"

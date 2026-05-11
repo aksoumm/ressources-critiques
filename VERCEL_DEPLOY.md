@@ -62,7 +62,7 @@ vercel
 
 ### Option A : Via Back-Office (le plus simple)
 
-1. **Accédez au back-office** : `https://votresite.vercel.app/admin.html`
+1. **Accédez au back-office** : `https://votresite.vercel.app/reugny.html`
 2. **Connectez-vous** (mot de passe : `admin123`)
 3. **Éditez vos posts** / ajoutez du contenu
 4. **Téléchargez data.json**
@@ -136,7 +136,7 @@ main (production)
 - [ ] Les vidéos YouTube s'affichent
 - [ ] Le bouton "Copier le lien" fonctionne
 - [ ] La FAQ se déplie correctement
-- [ ] Le back-office est accessible à `/admin.html`
+- [ ] Le back-office est accessible à `/reugny.html`
 - [ ] Vous pouvez télécharger le data.json depuis l'admin
 
 ### 🐛 Problèmes courants
@@ -148,7 +148,7 @@ main (production)
 → Vérifiez que les URLs sont absolues (https://...)
 
 **"Admin ne fonctionne pas"**
-→ Accédez à `https://votresite.vercel.app/admin.html` (pas juste `/admin`)
+→ Accédez à `https://votresite.vercel.app/reugny.html` (pas juste `/admin`)
 
 **"Build failed"**
 → Vérifiez les logs dans Vercel Dashboard

@@ -64,7 +64,7 @@ Ouvrir : http://localhost:5173
 
 ### Ajouter du contenu :
 ```
-1. Ouvrir /admin.html (mot de passe: admin123)
+1. Ouvrir /reugny.html (mot de passe: admin123)
 2. Créer/modifier des posts
 3. Télécharger data.json
 4. Remplacer src/data.json
