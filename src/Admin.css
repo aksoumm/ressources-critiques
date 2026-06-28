@@ -22,6 +22,24 @@
   padding: 0;
 }
 
+/* TipTap editor */
+.ProseMirror:focus {
+  outline: none;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: #aaa;
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+.ProseMirror img {
+  cursor: pointer;
+}
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--cafe-primary, #c84a1a);
+}
+
 body {
   font-family: var(--font-mono);
   font-size: 14px;
@@ -120,6 +138,18 @@ body {
   grid-template-areas:
     "nav header"
     "nav main";
+  transition: grid-template-columns 0.2s ease;
+}
+
+.admin-panel:has(.admin-nav--hidden) {
+  grid-template-columns: 0 1fr;
+}
+
+.admin-nav--hidden {
+  overflow: hidden;
+  width: 0;
+  padding: 0;
+  border: none;
 }
 
 /* ===== HEADER ===== */
@@ -169,6 +199,25 @@ body {
   background: var(--cafe-primary);
   color: #fff;
   border-radius: 0;
+}
+
+.toggle-panel-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-muted);
+  padding: 2px 8px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s, color 0.15s;
+}
+.toggle-panel-btn:hover {
+  background: var(--cafe-text);
+  color: var(--cafe-surface);
 }
 
 .logout-btn {
@@ -260,6 +309,18 @@ body {
   display: grid;
   grid-template-columns: 280px 1fr;
   overflow: hidden;
+  transition: grid-template-columns 0.2s ease;
+}
+
+.admin-main--no-list {
+  grid-template-columns: 0 1fr;
+}
+
+.items-list--hidden {
+  overflow: hidden;
+  width: 0;
+  padding: 0;
+  border: none;
 }
 
 /* ===== ITEMS LIST ===== */
@@ -390,14 +451,14 @@ body {
 .editor-actions-bar {
   position: sticky;
   bottom: 0;
-  background: #fff;
+  z-index: 100;
+  background: var(--cafe-surface);
   border-top: 1px solid var(--cafe-border);
   padding: 0.85rem 1.5rem;
   margin: 2rem -2rem -2rem;
   display: flex;
   gap: 0.6rem;
   justify-content: flex-end;
-  border-radius: 0 0 0 0;
 }
 
 .btn {

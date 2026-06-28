@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabase';
+import RichTextEditor from './RichTextEditor';
 import './Admin.css';
 
 function Admin() {
@@ -34,6 +35,8 @@ function Admin() {
   const [deleteModal, setDeleteModal] = useState(null);
   const [faqDropdownOpen, setFaqDropdownOpen] = useState(false);
   const [faqSearchQuery, setFaqSearchQuery] = useState('');
+  const [navHidden, setNavHidden] = useState(false);
+  const [listHidden, setListHidden] = useState(false);
 
   // Filter state
   const [filterThematiques, setFilterThematiques] = useState([]);
@@ -811,33 +814,14 @@ function Admin() {
         </div>
 
         <div className="form-group">
-          <label>Contenu (Markdown supporté)</label>
-          <textarea
+          <label>Contenu</label>
+          <RichTextEditor
+            key={item.id}
             value={item.contenu || ''}
-            onChange={(e) => update(item.id, { contenu: e.target.value })}
-            rows="10"
+            onChange={(html) => update(item.id, { contenu: html })}
           />
         </div>
 
-        <div className="form-group">
-          <label>URL Image (optionnel)</label>
-          <input
-            type="text"
-            value={item.image_url || ''}
-            onChange={(e) => update(item.id, { image_url: e.target.value })}
-            placeholder="https://example.com/image.jpg"
-          />
-        </div>
-
-        <div className="form-group">
-          <label>URL Embed (optionnel)</label>
-          <input
-            type="text"
-            value={item.embed_url || ''}
-            onChange={(e) => update(item.id, { embed_url: e.target.value })}
-            placeholder="https://www.youtube.com/embed/VIDEO_ID"
-          />
-        </div>
 
         <div className="editor-actions-bar">
           <button
@@ -1046,7 +1030,7 @@ function Admin() {
   return (
     <div className="admin-panel">
       {/* NAV SIDEBAR */}
-      <nav className="admin-nav">
+      <nav className={`admin-nav${navHidden ? ' admin-nav--hidden' : ''}`}>
         <div className="nav-logo">La Source</div>
         {navItems.map(item => (
           <button
@@ -1064,6 +1048,12 @@ function Admin() {
       <header className="admin-header">
         <h1>La Source · Back-Office</h1>
         <div className="admin-header-right">
+          <button className="toggle-panel-btn" onClick={() => setNavHidden(v => !v)} title="Masquer/afficher le menu">
+            {navHidden ? '▶ Nav' : '◀ Nav'}
+          </button>
+          <button className="toggle-panel-btn" onClick={() => setListHidden(v => !v)} title="Masquer/afficher la liste">
+            {listHidden ? '▶ Liste' : '◀ Liste'}
+          </button>
           <span className="admin-user">{user.email}</span>
           <span className="role-badge">{profile?.role}</span>
           <button className="logout-btn" onClick={handleLogout}>Déconnexion</button>
@@ -1073,9 +1063,9 @@ function Admin() {
       {/* MAIN */}
       {dataLoading ? renderSkeletons() : (
         activeTab === 'config' ? renderConfig() : (
-          <div className="admin-main">
+          <div className={`admin-main${listHidden ? ' admin-main--no-list' : ''}`}>
             {/* LIST */}
-            <div className="items-list">
+            <div className={`items-list${listHidden ? ' items-list--hidden' : ''}`}>
               {activeTab === 'posts' && (
                 <>
                   <button className="add-btn" onClick={addNewPost} disabled={saving}>+ Nouveau Post</button>

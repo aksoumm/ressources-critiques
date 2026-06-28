@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, createContext, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from './supabase';
-import ReactMarkdown from 'react-markdown';
 import './App.css';
 
 
@@ -671,13 +670,7 @@ function PostPage() {
       to: `/thematique/${firstThema.id}`
     });
   }
-  crumbItems.push({ label: post.title.toLowerCase().slice(0, 50) });
-
-  const markdownComponents = {
-    a: ({ href, children }) => (
-      <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-    ),
-  };
+  crumbItems.push({ label: (post.title || '').toLowerCase().slice(0, 50) });
 
   return (
     <div className="page-root">
@@ -725,13 +718,10 @@ function PostPage() {
           </div>
         )}
 
-        <div className="article-body">
-          {post.content && (
-            <ReactMarkdown components={markdownComponents}>
-              {post.content}
-            </ReactMarkdown>
-          )}
-        </div>
+        <div
+          className="article-body"
+          dangerouslySetInnerHTML={{ __html: post.content || '' }}
+        />
 
         {thematiques.length > 0 && (
           <div className="article-tags">
