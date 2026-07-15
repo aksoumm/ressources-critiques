@@ -39,6 +39,7 @@ function DataProvider({ children }) {
         formats: (formats || []).map(f => ({ id: f.id, name: f.label })),
         posts: (posts || []).map(p => ({
           id: String(p.id),
+          slug: p.slug || null,
           title: p.titre,
           content: p.contenu || '',
           format: p.format_id,
@@ -51,6 +52,7 @@ function DataProvider({ children }) {
         })),
         comptes: (comptes || []).map(c => ({
           id: 'compte-' + c.id,
+          slug: c.slug || null,
           title: c.titre,
           content: c.contenu || '',
           format: c.format_id,
@@ -335,7 +337,7 @@ function Homepage() {
   const handleRandom = () => {
     if (data.posts.length === 0) return;
     const randomPost = data.posts[Math.floor(Math.random() * data.posts.length)];
-    navigate(`/post/${randomPost.id}`);
+    navigate(`/post/${randomPost.slug || randomPost.id}`);
   };
 
   // Build cells: dynamic items + FAQ + Comptes
@@ -551,7 +553,7 @@ function ThematiquePage() {
           const format = data.formats.find(f => f.id === post.format);
           const fmtName = format ? format.name.toLowerCase() : '';
           return (
-            <article key={post.id} className="row" onClick={() => navigate(`/post/${post.id}`)}>
+            <article key={post.id} className="row" onClick={() => navigate(`/post/${post.slug || post.id}`)}>
               <div className="row-num">{String(i + 1).padStart(3, '0')}</div>
               <div className="row-main">
                 <h3 className="row-title">{post.title}</h3>
@@ -621,7 +623,7 @@ function FormatPage() {
         {allItems.map((post, i) => {
           const fmt = data.formats.find(f => f.id === post.format);
           return (
-            <article key={post.id} className="row" onClick={() => navigate(`/post/${post.id}`)}>
+            <article key={post.id} className="row" onClick={() => navigate(`/post/${post.slug || post.id}`)}>
               <div className="row-num">{String(i + 1).padStart(3, '0')}</div>
               <div className="row-main">
                 <h3 className="row-title">{post.title}</h3>
@@ -651,9 +653,9 @@ function FormatPage() {
 // ══════════════════════════════════════════════════════════════════════════════
 function PostPage() {
   const data = useData();
-  const { id } = useParams();
+  const { slug } = useParams();
 
-  const post = [...data.posts, ...data.comptes].find(p => p.id === id);
+  const post = [...data.posts, ...data.comptes].find(p => p.slug === slug || p.id === slug);
   if (!post) return <div className="loading">Publication non trouvée</div>;
 
   const format = data.formats.find(f => f.id === post.format);
@@ -815,7 +817,7 @@ function ComptesPage() {
 
       <div className="thema-list">
         {data.comptes.map((compte, i) => (
-          <article key={compte.id} className="row" onClick={() => navigate(`/post/${compte.id}`)}>
+          <article key={compte.id} className="row" onClick={() => navigate(`/post/${compte.slug || compte.id}`)}>
             <div className="row-num">{String(i + 1).padStart(3, '0')}</div>
             <div className="row-main">
               <h3 className="row-title">{compte.title}</h3>
@@ -851,7 +853,7 @@ function App() {
           <Route path="/" element={<Homepage />} />
           <Route path="/thematique/:id" element={<ThematiquePage />} />
           <Route path="/format/:id" element={<FormatPage />} />
-          <Route path="/post/:id" element={<PostPage />} />
+          <Route path="/post/:slug" element={<PostPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/comptes" element={<ComptesPage />} />
         </Routes>

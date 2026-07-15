@@ -243,7 +243,7 @@ export default function RichTextEditor({ value, onChange }) {
     const url = window.prompt("URL de l'iframe :");
     if (url && editor) {
       editor.chain().focus().insertContent(
-        `<iframe src="${url}" frameborder="0" allowfullscreen style="width:100%;height:360px;display:block;"></iframe>`
+        `<iframe src="${url}" frameborder="0" allowfullscreen style="width:100%;display:block;border:0;"></iframe>`
       ).run();
     }
   }, [editor]);

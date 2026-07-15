@@ -3,6 +3,15 @@ import { supabase } from './supabase';
 import RichTextEditor from './RichTextEditor';
 import './Admin.css';
 
+function generateSlug(title) {
+  return (title || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function Admin() {
   // Auth state
   const [email, setEmail] = useState('');
@@ -45,6 +54,10 @@ function Admin() {
 
   // Config local state (manual save)
   const [configDraft, setConfigDraft] = useState({});
+
+  // Slug editing state
+  const [slugDraft, setSlugDraft] = useState('');
+  const [slugError, setSlugError] = useState('');
 
   // Users management state (admin only)
   const [users, setUsers] = useState([]);
@@ -123,6 +136,12 @@ function Admin() {
   useEffect(() => {
     if (user && profile) fetchAllData();
   }, [user, profile]);
+
+  // Sync slug draft when the selected item changes
+  useEffect(() => {
+    setSlugDraft(editingItem?.slug || '');
+    setSlugError('');
+  }, [editingItem?.id]);
 
   async function fetchAllData() {
     setDataLoading(true);
@@ -760,6 +779,23 @@ function Admin() {
     const isPost = activeTab === 'posts';
     const update = isPost ? updatePost : updateCompte;
     const item = editingItem;
+    const table = isPost ? 'posts' : 'comptes';
+
+    const saveSlug = async (value) => {
+      const trimmed = (value || '').trim();
+      if (!trimmed) { setSlugError('Le slug est requis.'); return; }
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(trimmed)) {
+        setSlugError('Lettres minuscules, chiffres et tirets uniquement.');
+        return;
+      }
+      if (trimmed === item.slug) { setSlugError(''); return; }
+      const { data: existing } = await supabase
+        .from(table).select('id').eq('slug', trimmed).neq('id', item.id).maybeSingle();
+      if (existing) { setSlugError('Ce slug est déjà utilisé par une autre ressource.'); return; }
+      setSlugError('');
+      setSlugDraft(trimmed);
+      update(item.id, { slug: trimmed });
+    };
 
     return (
       <>
@@ -772,8 +808,44 @@ function Admin() {
           <input
             type="text"
             value={item.titre || ''}
-            onChange={(e) => update(item.id, { titre: e.target.value })}
+            onChange={(e) => {
+              const newTitre = e.target.value;
+              update(item.id, { titre: newTitre });
+              if (!slugDraft) {
+                setSlugDraft(generateSlug(newTitre));
+              }
+            }}
+            onBlur={async (e) => {
+              if (!item.slug) {
+                const generated = generateSlug(e.target.value);
+                if (!generated) return;
+                const { data: existing } = await supabase
+                  .from(table).select('id').eq('slug', generated).neq('id', item.id).maybeSingle();
+                if (!existing) {
+                  setSlugDraft(generated);
+                  update(item.id, { slug: generated });
+                }
+              }
+            }}
           />
+        </div>
+
+        <div className="form-group">
+          <label>URL (slug)</label>
+          <div className="slug-input-wrap">
+            <span className="slug-prefix">/post/</span>
+            <input
+              type="text"
+              value={slugDraft}
+              onChange={(e) => {
+                setSlugDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
+                setSlugError('');
+              }}
+              onBlur={() => saveSlug(slugDraft)}
+              placeholder="mon-titre-de-ressource"
+            />
+          </div>
+          {slugError && <p className="field-error">{slugError}</p>}
         </div>
 
         <div className="form-group">
