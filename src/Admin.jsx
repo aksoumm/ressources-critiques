@@ -303,11 +303,18 @@ function Admin() {
   };
 
   const deleteFAQ = async (id) => {
-    const { error } = await supabase.from('faq').delete().eq('id', id);
-    if (!error) {
-      setFaq(faq.filter(f => f.id !== id));
-      setEditingItem(null);
+    const { data: deleted, error } = await supabase.from('faq').delete().eq('id', id).select();
+    if (error) {
+      showToast('Erreur lors de la suppression : ' + error.message, 'error');
+      return false;
     }
+    if (!deleted || deleted.length === 0) {
+      showToast('Suppression refusée — droits insuffisants (RLS).', 'error');
+      return false;
+    }
+    setFaq(faq.filter(f => f.id !== id));
+    setEditingItem(null);
+    return true;
   };
 
   // Toast helper
