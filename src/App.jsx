@@ -135,18 +135,66 @@ const ICON_MAP = {
   ),
 };
 
-// Map thematique names to icon keys
-function getIconForName(name) {
-  const lower = (name || '').toLowerCase();
-  if (lower.includes('économie') || lower.includes('economie') || lower.includes('capitalisme')) return 'economy';
-  if (lower.includes('impérialisme') || lower.includes('imperialisme') || lower.includes('colonisation')) return 'imperialism';
-  if (lower.includes('pouvoir') || lower.includes('média') || lower.includes('media') || lower.includes('justice')) return 'power';
-  if (lower.includes('inégalité') || lower.includes('inegalite') || lower.includes('luttes sociales')) return 'inequality';
-  if (lower.includes('racisme') || lower.includes('genre') || lower.includes('féminisme') || lower.includes('feminisme')) return 'feminism';
-  if (lower.includes('culture') || lower.includes('nationalisme') || lower.includes('fascisme')) return 'fascism';
-  if (lower.includes('écologie') || lower.includes('ecologie') || lower.includes('climat')) return 'ecology';
-  if (lower.includes('communisme') || lower.includes('justice sociale')) return 'communism';
-  return 'default';
+// Mapping centralisé : label DB → titre court affiché + intro + icône
+const THEMA_MAP = [
+  {
+    match: n => /économie|capitalisme/i.test(n),
+    short: 'Économie',
+    intro: "Si tu veux en savoir plus sur notre système économique, le capitalisme, le néo-libéralisme, c'est par là.",
+    icon: 'economy',
+  },
+  {
+    match: n => /pouvoir|média|media|justice/i.test(n),
+    short: 'Pouvoir',
+    intro: "Si tu veux en savoir plus sur le fonctionnement des institutions, la justice, les médias, les classes dominantes, c'est par là.",
+    icon: 'power',
+  },
+  {
+    match: n => /impérialisme|imperialisme|colonisation/i.test(n),
+    short: 'Impérialisme',
+    intro: "Si tu veux en savoir plus sur les dominations impérialistes, les guerres, la colonisation, le néo-colonialisme, la pensée décoloniale, c'est par là.",
+    icon: 'imperialism',
+  },
+  {
+    match: n => /inégalité|inegalite|luttes sociales/i.test(n),
+    short: 'Inégalités',
+    intro: "Si tu veux en savoir plus sur les classes et luttes sociales, le travail, la concentration des richesses, la pauvreté, c'est par là.",
+    icon: 'inequality',
+  },
+  {
+    match: n => /racisme|féminisme|feminisme|lgbtqia/i.test(n),
+    short: 'Minorités',
+    intro: "Si tu veux en savoir plus sur l'antiracisme, le féminisme, les luttes LGBTQIA+, c'est par là.",
+    icon: 'feminism',
+  },
+  {
+    match: n => /nationalisme|fascisme|culture/i.test(n),
+    short: 'Antifascisme',
+    intro: "Si tu veux en savoir plus sur le nationalisme, le suprémacisme, le fascisme (pour mieux lutter contre tout ça), c'est par là.",
+    icon: 'fascism',
+  },
+  {
+    match: n => /écologie|ecologie|climat/i.test(n),
+    short: 'Écologie',
+    intro: "Si tu veux en savoir plus sur l'impact de l'homme sur le dérèglement climatique, les pollutions, la condition animale, l'extractivisme, l'agriculture, c'est par là.",
+    icon: 'ecology',
+  },
+  {
+    match: n => /communisme|justice sociale/i.test(n),
+    short: 'Le monde à venir',
+    intro: "Si tu veux savoir quelles peuvent être les solutions, à quoi peut ressembler demain, c'est par là.",
+    icon: 'communism',
+  },
+  {
+    match: n => /histoire/i.test(n),
+    short: 'Histoire',
+    intro: "Si tu veux en savoir plus sur des périodes clés de l'Histoire c'est par là.",
+    icon: 'default',
+  },
+];
+
+function getThemaDisplay(name) {
+  return THEMA_MAP.find(e => e.match(name)) || { short: name, intro: '', icon: 'default' };
 }
 
 // ── Shared: LiveDot ─────────────────────────────────────────────────────────
@@ -223,44 +271,6 @@ function Marquee() {
         ))}
       </div>
     </div>
-  );
-}
-
-// ── Shared: Manifest Footer ─────────────────────────────────────────────────
-function Manifest() {
-  const data = useData();
-  const totalPosts = data.posts.length;
-  const totalThematiques = data.thematiques.length;
-
-  return (
-    <section className="manifest">
-      <div className="manifest-rule">
-        <span>§</span><i /><span>colophon</span>
-      </div>
-      <div className="manifest-grid">
-        <div>
-          <p className="manifest-key">/ proposer</p>
-          <p>Une ressource manque ? Écrivez à
-            <a href="mailto:contact@ressources-critiques.fr" className="rc-link">
-              &nbsp;contact@ressources-critiques.fr</a>
-          </p>
-        </div>
-        <div>
-          <p className="manifest-key">/ licence</p>
-          <p>Contenus en CC&nbsp;BY-SA. Code en GPL-3.0.
-            Pas de pub, pas de tracking, pas d'algo.</p>
-        </div>
-        <div>
-          <p className="manifest-key">/ position</p>
-          <p>« Fait avec amour par des gens qui pensent encore
-            qu'un meilleur monde est possible. »</p>
-        </div>
-        <div>
-          <p className="manifest-key">/ index</p>
-          <p>{totalPosts} réf. · {totalThematiques} thématiques</p>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -351,7 +361,7 @@ function Homepage() {
         <header className="hero">
           <div className="hero-tag">
             <span className="bracket">[</span>
-            <span>archive vivante · libre d'accès</span>
+            <span>boîte à outils</span>
             <span className="bracket">]</span>
           </div>
           <h1 className="h1 hero-underline">
@@ -363,14 +373,8 @@ function Homepage() {
           </h1>
           <div className="hero-meta">
             <div className="hero-meta-row">
-              <span className="key">objet —</span>
-              <span className="val">Comprendre les rapports de domination,
-                outiller les luttes, faire circuler les savoirs hors-marché.</span>
-            </div>
-            <div className="hero-meta-row">
               <span className="key">méthode —</span>
-              <span className="val">Sélection éditoriale.
-                Lectures, podcasts, films, archives, comptes à suivre.</span>
+              <span className="val">On te fait une sélection de ressources simples d'accès pour comprendre le système dans lequel on vit et lutter pour un monde meilleur : livres, docu, films, podcasts, articles, archives, comptes à suivre.</span>
             </div>
           </div>
         </header>
@@ -394,19 +398,22 @@ function Homepage() {
 
         {/* GRID */}
         <section className="grid">
-          {items.map((item, i) => (
-            <Cell
-              key={item.id}
-              num={String(i + 1).padStart(2, '0')}
-              total={totalCells}
-              title={item.name}
-              sub={item.description || ''}
-              tags={[]}
-              count={countPosts(item)}
-              iconKey={viewMode === 'thematiques' ? getIconForName(item.name) : 'default'}
-              onClick={() => navigate(viewMode === 'thematiques' ? `/thematique/${item.id}` : `/format/${item.id}`)}
-            />
-          ))}
+          {items.map((item, i) => {
+            const thema = viewMode === 'thematiques' ? getThemaDisplay(item.name) : null;
+            return (
+              <Cell
+                key={item.id}
+                num={String(i + 1).padStart(2, '0')}
+                total={totalCells}
+                title={thema ? thema.short : item.name}
+                sub={item.description || ''}
+                tags={[]}
+                count={countPosts(item)}
+                iconKey={thema ? thema.icon : 'default'}
+                onClick={() => navigate(viewMode === 'thematiques' ? `/thematique/${item.id}` : `/format/${item.id}`)}
+              />
+            );
+          })}
           <Cell
             num={String(items.length + 1).padStart(2, '0')}
             total={totalCells}
@@ -451,7 +458,6 @@ function Homepage() {
           </div>
         </a>
 
-        <Manifest />
       </main>
       <Marquee />
     </div>
@@ -472,6 +478,7 @@ function ThematiquePage() {
 
   const allPosts = data.posts.filter(p => p.thematiques.includes(id));
   const themaIndex = data.thematiques.indexOf(thematique);
+  const themaDisplay = getThemaDisplay(thematique.name);
 
   // Count by format
   const formatCounts = {};
@@ -486,7 +493,7 @@ function ThematiquePage() {
     return fmt ? allPosts.filter(p => p.format === fmt.id) : allPosts;
   }, [formatFilter, allPosts, data.formats]);
 
-  // Unique format names present
+  // Unique format names present (with counts)
   const availableFormats = ['Tout', ...data.formats.filter(f => formatCounts[f.name] > 0).map(f => f.name)];
 
   return (
@@ -494,7 +501,7 @@ function ThematiquePage() {
       <Topbar />
       <Breadcrumb items={[
         { label: 'catégories', to: '/' },
-        { label: `${String(themaIndex + 1).padStart(2, '0')} — ${thematique.name.toLowerCase()}` }
+        { label: `${String(themaIndex + 1).padStart(2, '0')} — ${themaDisplay.short.toLowerCase()}` }
       ]} />
 
       {/* HERO */}
@@ -506,26 +513,10 @@ function ThematiquePage() {
           <span className="sep">/</span>
           <span>{allPosts.length} ressources</span>
         </div>
-        <h1 className="thema-hero-title">{thematique.name.toLowerCase()}</h1>
-        {thematique.description && (
-          <p className="thema-hero-desc">{thematique.description}</p>
+        <h1 className="thema-hero-title">{themaDisplay.short.toLowerCase()}</h1>
+        {themaDisplay.intro && (
+          <p className="thema-hero-desc">{themaDisplay.intro}</p>
         )}
-        <div className="thema-hero-stats">
-          <div className="stat">
-            <div className="stat-num"><em>{allPosts.length}</em></div>
-            <div className="stat-label">ressources</div>
-          </div>
-          {data.formats.map(f => {
-            const c = formatCounts[f.name] || 0;
-            if (c === 0) return null;
-            return (
-              <div className="stat" key={f.id}>
-                <div className="stat-num">{c}</div>
-                <div className="stat-label">{f.name.toLowerCase()}</div>
-              </div>
-            );
-          })}
-        </div>
       </section>
 
       {/* TOOLBAR */}
@@ -536,7 +527,9 @@ function ThematiquePage() {
             {availableFormats.map(f => (
               <button key={f}
                       className={'tb-pill' + (formatFilter === f ? ' on' : '')}
-                      onClick={() => setFormatFilter(f)}>{f}</button>
+                      onClick={() => setFormatFilter(f)}>
+                {f === 'Tout' ? `Tout (${allPosts.length})` : `${f} (${formatCounts[f] || 0})`}
+              </button>
             ))}
           </div>
         </div>
