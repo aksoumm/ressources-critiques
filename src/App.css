@@ -248,8 +248,8 @@ button { font-family: inherit; cursor: pointer; }
 .random {
   display: grid; grid-template-columns: 1fr auto;
   align-items: stretch;
-  margin: 32px 0 0;
-  padding: 28px 32px;
+  margin: 64px 0 0;
+  padding: 36px 32px;
   background: var(--accent); color: #fff;
   border: 1px solid var(--accent);
   overflow: hidden; position: relative;
@@ -366,6 +366,7 @@ button { font-family: inherit; cursor: pointer; }
   border-bottom: 1px solid var(--ink);
   overflow: hidden; background: var(--bg);
   height: 36px; display: flex; align-items: center;
+  margin-top: 64px;
 }
 .marquee-track {
   display: flex; gap: 28px; white-space: nowrap;
