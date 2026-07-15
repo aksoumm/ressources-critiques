@@ -59,6 +59,10 @@ function Admin() {
   const [slugDraft, setSlugDraft] = useState('');
   const [slugError, setSlugError] = useState('');
 
+  // Marquee state
+  const [marqueeItems, setMarqueeItems] = useState([]);
+  const [marqueeNewText, setMarqueeNewText] = useState('');
+
   // Users management state (admin only)
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -147,20 +151,22 @@ function Admin() {
     setDataLoading(true);
     const [
       { data: p }, { data: c }, { data: f },
-      { data: cfg }, { data: th }, { data: fm }
+      { data: cfg }, { data: th }, { data: fm }, { data: mq }
     ] = await Promise.all([
       supabase.from('posts').select('*').order('published_at', { ascending: false }),
       supabase.from('comptes').select('*').order('published_at', { ascending: false }),
       supabase.from('faq').select('*').order('ordre'),
       supabase.from('config').select('*'),
       supabase.from('thematiques').select('*').order('ordre'),
-      supabase.from('formats').select('*').order('ordre')
+      supabase.from('formats').select('*').order('ordre'),
+      supabase.from('marquee_items').select('*').order('ordre')
     ]);
     setPosts(p || []);
     setComptes(c || []);
     setFaq(f || []);
     setThematiques(th || []);
     setFormats(fm || []);
+    setMarqueeItems(mq || []);
     const cfgObj = {};
     (cfg || []).forEach(r => { cfgObj[r.key] = r.value; });
     setConfig(cfgObj);
@@ -445,6 +451,30 @@ function Admin() {
       fetchUsers();
     }
   }, [activeTab]);
+
+  // CRUD: Marquee items
+  const addMarqueeItem = async () => {
+    const text = marqueeNewText.trim();
+    if (!text) return;
+    const maxOrdre = marqueeItems.reduce((m, i) => Math.max(m, i.ordre ?? 0), -1);
+    const { data, error } = await supabase.from('marquee_items').insert({
+      contenu: text, ordre: maxOrdre + 1, actif: true,
+    }).select().single();
+    if (!error && data) {
+      setMarqueeItems([...marqueeItems, data]);
+      setMarqueeNewText('');
+    }
+  };
+
+  const updateMarqueeItem = async (id, updates) => {
+    const { error } = await supabase.from('marquee_items').update(updates).eq('id', id);
+    if (!error) setMarqueeItems(marqueeItems.map(m => m.id === id ? { ...m, ...updates } : m));
+  };
+
+  const deleteMarqueeItem = async (id) => {
+    const { error } = await supabase.from('marquee_items').delete().eq('id', id);
+    if (!error) setMarqueeItems(marqueeItems.filter(m => m.id !== id));
+  };
 
   // Config — manual save
   const saveConfigKey = async (key) => {
@@ -1030,6 +1060,67 @@ function Admin() {
           >
             Enregistrer
           </button>
+        </div>
+
+        <div className="config-card config-card--wide">
+          <h3>Bandeau défilant</h3>
+          <div className="marquee-editor">
+            {[...marqueeItems].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0)).map(item => (
+              <div key={item.id} className="marquee-row">
+                <div className="ordre-stepper">
+                  <button type="button" onClick={() => updateMarqueeItem(item.id, { ordre: Math.max(0, (item.ordre ?? 0) - 1) })}>−</button>
+                  <span className="ordre-value">{item.ordre ?? 0}</span>
+                  <button type="button" onClick={() => updateMarqueeItem(item.id, { ordre: (item.ordre ?? 0) + 1 })}>+</button>
+                </div>
+                <input
+                  type="text"
+                  className="marquee-item-input"
+                  defaultValue={item.contenu}
+                  onBlur={(e) => {
+                    if (e.target.value.trim() !== item.contenu) {
+                      updateMarqueeItem(item.id, { contenu: e.target.value.trim() });
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className={`btn ${item.actif ? 'btn-warning' : 'btn-success'}`}
+                  onClick={() => updateMarqueeItem(item.id, { actif: !item.actif })}
+                  title={item.actif ? 'Désactiver' : 'Activer'}
+                >
+                  {item.actif ? 'ON' : 'OFF'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => deleteMarqueeItem(item.id)}
+                  title="Supprimer"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {marqueeItems.length === 0 && (
+              <p className="marquee-empty">Aucun message — ajoutez-en un ci-dessous.</p>
+            )}
+            <div className="marquee-add">
+              <input
+                type="text"
+                placeholder="Nouveau message..."
+                value={marqueeNewText}
+                onChange={(e) => setMarqueeNewText(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && addMarqueeItem()}
+              />
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={addMarqueeItem}
+                disabled={!marqueeNewText.trim()}
+              >
+                + Ajouter
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

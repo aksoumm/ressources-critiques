@@ -20,14 +20,16 @@ function DataProvider({ children }) {
         { data: posts },
         { data: comptes },
         { data: faq },
-        { data: configRows }
+        { data: configRows },
+        { data: marqueeRows }
       ] = await Promise.all([
         supabase.from('thematiques').select('*').order('ordre'),
         supabase.from('formats').select('*').order('ordre'),
         supabase.from('posts').select('*').eq('status', 'published').order('published_at', { ascending: false }),
         supabase.from('comptes').select('*').order('published_at', { ascending: false }),
         supabase.from('faq').select('*').order('ordre'),
-        supabase.from('config').select('*')
+        supabase.from('config').select('*'),
+        supabase.from('marquee_items').select('contenu').eq('actif', true).order('ordre')
       ]);
 
       const config = {};
@@ -35,6 +37,7 @@ function DataProvider({ children }) {
 
       setData({
         config,
+        marquee: (marqueeRows || []).map(m => m.contenu),
         thematiques: (thematiques || []).map(t => ({ id: t.id, name: t.label, description: t.description || '' })),
         formats: (formats || []).map(f => ({ id: f.id, name: f.label })),
         posts: (posts || []).map(p => ({
@@ -254,19 +257,14 @@ function Breadcrumb({ items }) {
 }
 
 // ── Shared: Marquee ─────────────────────────────────────────────────────────
-const MARQUEE_ITEMS = [
-  'Mise à jour 2026',
-  'Open source · GPL-3.0',
-  'Contre l\'oubli, contre la rente, contre l\'inertie',
-  'Lectures, podcasts, films, archives',
-  'Savoir & action · bien commun',
-];
-
 function Marquee() {
+  const data = useData();
+  const items = data.marquee;
+  if (!items || items.length === 0) return null;
   return (
     <div className="marquee" aria-hidden="true">
       <div className="marquee-track">
-        {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((t, i) => (
+        {[...items, ...items, ...items].map((t, i) => (
           <span key={i}>{t}<i>✱</i></span>
         ))}
       </div>

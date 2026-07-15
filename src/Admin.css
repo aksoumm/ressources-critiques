@@ -792,6 +792,73 @@ body {
   margin-top: 0.5rem;
 }
 
+.config-card--wide {
+  grid-column: 1 / -1;
+}
+
+/* ===== MARQUEE EDITOR ===== */
+.marquee-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.marquee-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.marquee-item-input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  border: 1px solid var(--cafe-border);
+  border-radius: 0;
+  background: #fff;
+  color: var(--cafe-text);
+  outline: none;
+  transition: border-color 140ms ease;
+  min-width: 0;
+}
+
+.marquee-item-input:focus {
+  border-color: var(--cafe-primary);
+}
+
+.marquee-add {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--cafe-border);
+}
+
+.marquee-add input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  border: 1px solid var(--cafe-border);
+  border-radius: 0;
+  background: #fff;
+  color: var(--cafe-text);
+  outline: none;
+  transition: border-color 140ms ease;
+  min-width: 0;
+}
+
+.marquee-add input:focus {
+  border-color: var(--cafe-primary);
+}
+
+.marquee-empty {
+  font-size: 12px;
+  color: var(--cafe-muted);
+  padding: 0.5rem 0;
+}
+
 /* ===== EMPTY STATE ===== */
 
 .empty-editor {
