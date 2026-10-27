@@ -415,12 +415,12 @@ function Homepage() {
           <Cell
             num={String(items.length + 1).padStart(2, '0')}
             total={totalCells}
-            title="F.A.Q."
-            sub="Questions fréquentes"
-            tags={['comprendre', 'débuter']}
+            title="Histoire"
+            sub="Si tu veux en savoir plus sur des périodes clés de l'Histoire c'est par là"
+            tags={[]}
             count={null}
-            iconKey="faq"
-            onClick={() => navigate('/faq')}
+            iconKey="default"
+            onClick={() => navigate('/thematique/histoire')}
           />
         </section>
 
