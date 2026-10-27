@@ -374,8 +374,8 @@ function Homepage() {
     navigate(`/post/${randomPost.slug || randomPost.id}`);
   };
 
-  // Build cells: dynamic items + FAQ + Comptes
-  const totalCells = items.length + 1; // +FAQ
+  // Build cells: dynamic items + Comptes
+  const totalCells = items.length;
 
   return (
     <div className="page-root">
@@ -438,16 +438,6 @@ function Homepage() {
               />
             );
           })}
-          <Cell
-            num={String(items.length + 1).padStart(2, '0')}
-            total={totalCells}
-            title="Histoire"
-            sub="Si tu veux en savoir plus sur des périodes clés de l'Histoire c'est par là"
-            tags={[]}
-            count={null}
-            iconKey="default"
-            onClick={() => navigate('/thematique/histoire')}
-          />
         </section>
 
         {/* COMPTES BANNER */}
