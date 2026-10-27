@@ -136,6 +136,32 @@ const ICON_MAP = {
       <rect x="4" y="4" width="16" height="16" /><path d="M4 4l16 16M20 4L4 20" />
     </svg>
   ),
+  // Formats
+  bd: (
+    <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
+      <rect x="3" y="4" width="7" height="16" /><rect x="14" y="4" width="7" height="16" /><path d="M3 12h7M14 10h7" />
+    </svg>
+  ),
+  videos: (
+    <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
+      <rect x="3" y="5" width="18" height="14" /><path d="M10 9l5 3-5 3V9z" />
+    </svg>
+  ),
+  films: (
+    <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
+      <rect x="4" y="6" width="16" height="12" /><path d="M4 6l3-3h10l3 3M8 6V3M16 6V3" /><circle cx="12" cy="12" r="3" />
+    </svg>
+  ),
+  podcasts: (
+    <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
+      <path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3M9 21h6" />
+    </svg>
+  ),
+  articles: (
+    <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
+      <rect x="5" y="3" width="14" height="18" /><path d="M8 7h8M8 11h8M8 15h5" />
+    </svg>
+  ),
 };
 
 // Mapping centralisé : label DB → titre court affiché + intro + icône
@@ -407,7 +433,7 @@ function Homepage() {
                 sub={item.description || ''}
                 tags={[]}
                 count={countPosts(item)}
-                iconKey={thema ? thema.icon : 'default'}
+                iconKey={thema ? thema.icon : (item.id || 'default')}
                 onClick={() => navigate(viewMode === 'thematiques' ? `/thematique/${item.id}` : `/format/${item.id}`)}
               />
             );
