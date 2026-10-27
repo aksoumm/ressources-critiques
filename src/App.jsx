@@ -243,9 +243,11 @@ function Topbar() {
     return () => clearInterval(id);
   }, []);
   const pad = (n) => String(n).padStart(2, '0');
-  const hh = pad(time.getHours());
-  const mm = pad(time.getMinutes());
-  const ss = pad(time.getSeconds());
+  const paris = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(time);
+  const get = (type) => paris.find(p => p.type === type)?.value || '00';
+  const hh = get('hour');
+  const mm = get('minute');
+  const ss = get('second');
 
   return (
     <div className="topbar">
