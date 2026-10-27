@@ -148,8 +148,8 @@ const THEMA_MAP = [
   },
   {
     match: n => /pouvoir|média|media|justice/i.test(n),
-    short: 'Pouvoir',
-    intro: "Si tu veux en savoir plus sur le fonctionnement des institutions, la justice, les médias, les classes dominantes, c'est par là.",
+    short: 'Le monde à venir',
+    intro: "Si tu veux savoir quelles peuvent être les solutions, à quoi peut ressembler demain, c'est par là.",
     icon: 'power',
   },
   {
