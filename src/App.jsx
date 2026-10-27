@@ -452,10 +452,6 @@ function Homepage() {
             </h3>
             <p className="comptes-banner-sub">Voix · Médias · Penseurs — {data.comptes.length} comptes référencés.</p>
           </div>
-          <div className="comptes-banner-tags" aria-hidden="true">
-            <span>TWITTER</span><span>MASTODON</span><span>BLUESKY</span>
-            <span>TWITTER</span><span>MASTODON</span><span>BLUESKY</span>
-          </div>
         </a>
 
         {/* RANDOM BANNER */}
