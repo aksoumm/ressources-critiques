@@ -90,6 +90,23 @@ function Admin() {
       // If hasInviteToken but no session yet, keep loading — onAuthStateChange will handle it
     });
 
+    // Auto-logout after 12h of inactivity
+    const INACTIVITY_TIMEOUT = 12 * 60 * 60 * 1000; // 12 hours
+    const ACTIVITY_KEY = 'admin_last_activity';
+    const updateActivity = () => localStorage.setItem(ACTIVITY_KEY, Date.now().toString());
+    const checkInactivity = () => {
+      const last = parseInt(localStorage.getItem(ACTIVITY_KEY) || '0', 10);
+      if (last && Date.now() - last > INACTIVITY_TIMEOUT) {
+        supabase.auth.signOut();
+        localStorage.removeItem(ACTIVITY_KEY);
+      }
+    };
+    updateActivity();
+    checkInactivity();
+    const activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart'];
+    activityEvents.forEach(e => window.addEventListener(e, updateActivity));
+    const inactivityInterval = setInterval(checkInactivity, 60 * 1000); // check every minute
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       console.log('[onAuthStateChange] event:', event, 'session user:', session?.user?.id);
       if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
@@ -110,7 +127,11 @@ function Admin() {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      activityEvents.forEach(e => window.removeEventListener(e, updateActivity));
+      clearInterval(inactivityInterval);
+    };
   }, []);
 
   async function loadProfile(userId) {
