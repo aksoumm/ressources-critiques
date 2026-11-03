@@ -21,7 +21,8 @@ function DataProvider({ children }) {
         { data: comptes },
         { data: faq },
         { data: configRows },
-        { data: marqueeRows }
+        { data: marqueeRows },
+        { data: citationRows }
       ] = await Promise.all([
         supabase.from('thematiques').select('*').order('ordre'),
         supabase.from('formats').select('*').order('ordre'),
@@ -29,7 +30,8 @@ function DataProvider({ children }) {
         supabase.from('comptes').select('*').order('published_at', { ascending: false }),
         supabase.from('faq').select('*').order('ordre'),
         supabase.from('config').select('*'),
-        supabase.from('marquee_items').select('contenu').eq('actif', true).order('ordre')
+        supabase.from('marquee_items').select('contenu').eq('actif', true).order('ordre'),
+        supabase.from('citations').select('contenu').eq('actif', true).order('ordre')
       ]);
 
       const config = {};
@@ -38,6 +40,7 @@ function DataProvider({ children }) {
       setData({
         config,
         marquee: (marqueeRows || []).map(m => m.contenu),
+        citations: (citationRows || []).map(c => c.contenu),
         thematiques: (thematiques || []).map(t => ({ id: t.id, name: t.label, description: t.description || '' })),
         formats: (formats || []).map(f => ({ id: f.id, name: f.label })),
         posts: (posts || []).map(p => ({
@@ -355,6 +358,33 @@ function Cell({ num, total, title, sub, tags, count, iconKey, onClick }) {
   );
 }
 
+// ── Hero: Rotating Citation ──────────────────────────────────────────────────
+function HeroCitation({ citations }) {
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    if (citations.length <= 1) return;
+    const timer = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setIndex(i => (i + 1) % citations.length);
+        setVisible(true);
+      }, 500);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [citations.length]);
+
+  return (
+    <div className="hero-citation">
+      <span className="hero-citation-label">[ chiffre clé ]</span>
+      <p className={`hero-citation-text ${visible ? 'visible' : ''}`}>
+        {citations[index]}
+      </p>
+    </div>
+  );
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // HOMEPAGE
 // ══════════════════════════════════════════════════════════════════════════════
@@ -401,6 +431,7 @@ function Homepage() {
               <span className="ul-line" aria-hidden="true" />
             </span>
           </h1>
+          {data.citations && data.citations.length > 0 && <HeroCitation citations={data.citations} />}
           <div className="hero-meta">
             <div className="hero-meta-row">
               <span className="key">méthode —</span>
