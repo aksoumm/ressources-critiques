@@ -424,14 +424,16 @@ function Homepage() {
             <span>boîte à outils</span>
             <span className="bracket">]</span>
           </div>
-          <h1 className="h1 hero-underline">
-            <span className="ul-art">la</span>
-            <span className="ul-word">
-              source
-              <span className="ul-line" aria-hidden="true" />
-            </span>
-          </h1>
-          {data.citations && data.citations.length > 0 && <HeroCitation citations={data.citations} />}
+          <div className="hero-title-row">
+            <h1 className="h1 hero-underline">
+              <span className="ul-art">la</span>
+              <span className="ul-word">
+                source
+                <span className="ul-line" aria-hidden="true" />
+              </span>
+            </h1>
+            {data.citations && data.citations.length > 0 && <HeroCitation citations={data.citations} />}
+          </div>
           <div className="hero-meta">
             <div className="hero-meta-row">
               <span className="key">méthode —</span>
