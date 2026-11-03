@@ -136,6 +136,11 @@ const ICON_MAP = {
       <rect x="4" y="4" width="16" height="16" /><path d="M4 4l16 16M20 4L4 20" />
     </svg>
   ),
+  history: (
+    <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /><path d="M3 12h2M19 12h2M12 3v2M12 19v2" />
+    </svg>
+  ),
   // Formats
   bd: (
     <svg width="28" height="28" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="miter" style={{overflow:'visible'}}>
@@ -218,7 +223,7 @@ const THEMA_MAP = [
     match: n => /histoire/i.test(n),
     short: 'Histoire',
     intro: "Si tu veux en savoir plus sur des périodes clés de l'Histoire c'est par là.",
-    icon: 'default',
+    icon: 'history',
   },
 ];
 

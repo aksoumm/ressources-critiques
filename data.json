@@ -44,6 +44,11 @@
       "id": "communisme",
       "name": "Communisme - Justice Sociale",
       "color": "#c2b1a0"
+    },
+    {
+      "id": "histoire",
+      "name": "Histoire",
+      "color": "#a09080"
     }
   ],
   "formats": [
