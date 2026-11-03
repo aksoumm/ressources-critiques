@@ -501,10 +501,6 @@ function Homepage() {
             </h3>
             <p className="random-sub">Une ressource tirée au sort dans tout le corpus.</p>
           </div>
-          <div className="random-shuffle" aria-hidden="true">
-            <span>SHUFFLE</span><span>RANDOM</span><span>HASARD</span>
-            <span>SHUFFLE</span><span>RANDOM</span><span>HASARD</span>
-          </div>
         </a>
 
       </main>
