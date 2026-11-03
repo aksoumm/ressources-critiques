@@ -258,7 +258,6 @@ function Topbar() {
         <span>v.04 — 2026</span>
       </div>
       <div className="topbar-c">
-        <span>// SAVOIR & ACTION · BIEN COMMUN</span>
       </div>
       <div className="topbar-r">
         <span>PARIS</span>
